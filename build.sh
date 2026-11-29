@@ -70,7 +70,7 @@ PS5_PAYLOAD_SDK=$sdk sh "$work/tooling/prospero-clang18" -O2 -Wall -Wextra -fPIC
 vars=(APP_SOURCE_DIR=lightkick/src APP_PARAM=lightkick/sce_sys/param.json
       APP_SCE_SYS=lightkick/sce_sys APP_ASSETS=lightkick/assets
       APP_IMPORT_STUBS=lightkick/stubs/libSceCommonDialog.so
-      APP_DEFINITIONS=-DLKT_PS5)
+      APP_DEFINITIONS=LKT_PS5)
 if [[ -n $deploy_host ]]; then
     make -C "$work" "${vars[@]}" deploy PS5_HOST="$deploy_host"
 else
