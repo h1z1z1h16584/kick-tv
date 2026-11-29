@@ -20,7 +20,7 @@ OUT := $(BUILD)/preview/preview
 APP_SOURCES := $(filter-out src/main.cpp,$(wildcard src/*.cpp))
 OBJECTS := $(patsubst src/%.cpp,$(OBJ)/%.o,$(APP_SOURCES)) $(OBJ)/preview.o $(OBJ)/stb_impl.o
 
-FLAGS := -DSTARTER_PREVIEW -O2 -Wall -Wextra -std=c++20 -fno-exceptions -fno-rtti -Isrc -MMD -MP
+FLAGS := -pthread -DSTARTER_PREVIEW -O2 -Wall -Wextra -std=c++20 -fno-exceptions -fno-rtti -Isrc -MMD -MP
 
 .PHONY: all preview clean
 
@@ -30,7 +30,7 @@ preview: $(OUT)
 
 $(OUT): $(OBJECTS)
 	@mkdir -p $(dir $@)
-	$(CXX) $(OBJECTS) -lm -o $@
+	$(CXX) $(OBJECTS) -pthread -lm -o$@
 
 $(OBJ)/%.o: src/%.cpp
 	@mkdir -p $(dir $@)

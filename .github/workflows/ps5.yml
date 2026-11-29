@@ -1,17 +1,17 @@
 name: PS5 build
 
-# Cross-builds ps5/ into the installable home screen app (ps5/build/ps5/<title ID>.zip).
+# Cross-builds ps5/ into the installable home screen app (build/ps5/<title ID>.zip).
 # The Tizen app has its own workflow (release.yml); this one only ever touches ps5/.
 
 on:
   push:
     branches: [main]
     paths:
-      - 'ps5/**'
+      - '**'
       - '.github/workflows/ps5.yml'
   pull_request:
     paths:
-      - 'ps5/**'
+      - '**'
       - '.github/workflows/ps5.yml'
   workflow_dispatch:
 
@@ -26,7 +26,7 @@ env:
   # Bump both when a newer SDK is wanted: the cache key follows the version, so the
   # download happens once per version rather than once per run.
   SDK_VERSION: v0.50
-  PS5_PAYLOAD_SDK: ${{ github.workspace }}/ps5/build/sdk/ps5-payload-sdk
+  PS5_PAYLOAD_SDK: ${{ github.workspace }}/build/sdk/ps5-payload-sdk
   # The kit's host tools ask for these by name, and the SDK's clang wrapper finds
   # the LLVM tools through llvm-config-18 (installed below).
   HOST_CC: clang-18
@@ -51,7 +51,7 @@ jobs:
         id: sdk
         uses: actions/cache@v4
         with:
-          path: ps5/build/sdk
+          path: build/sdk
           key: ps5-payload-sdk-${{ env.SDK_VERSION }}
 
       - name: Get the PS5 payload SDK
@@ -60,28 +60,28 @@ jobs:
           set -euo pipefail
           curl -fsSL -o "$RUNNER_TEMP/sdk.zip" \
             "https://github.com/ps5-payload-dev/sdk/releases/download/${SDK_VERSION}/ps5-payload-sdk.zip"
-          mkdir -p ps5/build/sdk
-          unzip -q "$RUNNER_TEMP/sdk.zip" -d ps5/build/sdk
+          mkdir -p build/sdk
+          unzip -q "$RUNNER_TEMP/sdk.zip" -d build/sdk
           test -x "$PS5_PAYLOAD_SDK/bin/prospero-lld"
 
       - name: Build
-        run: ps5/build.sh
+        run: ./build.sh
 
       - name: Check what came out
         run: |
           set -euo pipefail
-          title=$(python3 -c 'import json; print(json.load(open("ps5/sce_sys/param.json"))["titleId"])')
-          test -f "ps5/build/ps5/${title}.zip"
-          unzip -l "ps5/build/ps5/${title}.zip" | tail -n 3
-          ( cd ps5/build/ps5 && sha256sum "${title}.zip" > "${title}.zip.sha256" )
-          cat "ps5/build/ps5/${title}.zip.sha256"
+          title=$(python3 -c 'import json; print(json.load(open("sce_sys/param.json"))["titleId"])')
+          test -f "build/ps5/${title}.zip"
+          unzip -l "build/ps5/${title}.zip" | tail -n 3
+          ( cd build/ps5 && sha256sum "${title}.zip" > "${title}.zip.sha256" )
+          cat "build/ps5/${title}.zip.sha256"
 
       - name: Attach the build log when it fails
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: ps5-build-log
-          path: ps5/build/
+          path: build/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -90,7 +90,7 @@ jobs:
         with:
           name: light-kick-tv-ps5
           path: |
-            ps5/build/ps5/*.zip
-            ps5/build/ps5/*.sha256
+            build/ps5/*.zip
+            build/ps5/*.sha256
           if-no-files-found: error
           retention-days: 30

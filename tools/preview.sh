@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Draws Light Kick TV's screens on a PC as PNGs in ps5/build/preview, with the
+# Draws Light Kick TV's screens on a PC as PNGs in build/preview, with the
 # same drawing code the console runs. No console, no controller, no network.
 #
-#   ps5/tools/preview.sh
+#   tools/preview.sh
 set -euo pipefail
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd) # ps5/

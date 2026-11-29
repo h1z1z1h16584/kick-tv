@@ -500,8 +500,7 @@ bool update() noexcept
         result();
 
     // The controller: one sample a frame, then the presses since the last one.
-    (void)starter::pad::poll();
-    const unsigned pressed = starter::pad::input::take_presses();
+    const unsigned pressed = starter::pad::poll();
     const bool keyboard_now = s.keyboard_open;
     if (pressed)
         g_dirty = true;
